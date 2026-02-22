@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>How Well Do You Know Me?</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            text-align: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 500px;
+            margin: auto;
+            box-shadow: 0 0 15px black;
+        }
+
+        .question {
+            margin: 15px 0;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .option {
+            background: #667eea;
+            color: white;
+        }
+
+        .submit-btn {
+            background: green;
+            color: white;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        .leaderboard {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        audio {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🔥 How Well Do You Know Me? 🔥</h2>
+
+<div class="container">
+
+    <input type="text" id="playerName" placeholder="Enter Your Name"><br><br>
+
+    <div id="quiz"></div>
+
+    <button class="submit-btn" onclick="submitQuiz()">Submit</button>
+
+    <h3 id="result"></h3>
+
+    <div class="leaderboard">
+        <h3>🏆 Leaderboard</h3>
+        <ul id="scoresList"></ul>
+    </div>
+
+    <!-- 🎵 Background Music -->
+    <audio autoplay loop controls>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+</div>
+
+<script>
+const quizData = [
+    { question: "1. My favorite color?", options: ["Blue","Red","Green","Black"], answer: "Blue" },
+    { question: "2. My favorite food?", options: ["Burger","Pizza","Pasta","Biryani"], answer: "Pizza" },
+    { question: "3. My favorite game?", options: ["PUBG","Free Fire","CODM","FIFA"], answer: "CODM" },
+    { question: "4. My favorite subject?", options: ["Math","Science","English","History"], answer: "Math" },
+    { question: "5. My favorite sport?", options: ["Football","Cricket","Basketball","Tennis"], answer: "Football" },
+    { question: "6. My favorite movie?", options: ["Avengers","Spider-Man","Batman","Fast & Furious"], answer: "Avengers" },
+    { question: "7. Dream country to visit?", options: ["USA","Japan","UK","Canada"], answer: "Japan" },
+    { question: "8. My favorite hobby?", options: ["Gaming","Reading","Drawing","Coding"], answer: "Gaming" },
+    { question: "9. My favorite drink?", options: ["Coke","Pepsi","Juice","Water"], answer: "Coke" },
+    { question: "10. My best friend's name?", options: ["Rahul","Aman","Rohan","Aryan"], answer: "Rahul" }
+];
+
+const quizContainer = document.getElementById("quiz");
+
+quizData.forEach((q, index) => {
+    const div = document.createElement("div");
+    div.classList.add("question");
+    div.innerHTML = "<p>" + q.question + "</p>";
+
+    q.options.forEach(option => {
+        div.innerHTML += `
+            <label>
+                <input type="radio" name="q${index}" value="${option}">
+                ${option}
+            </label><br>
+        `;
+    });
+
+    quizContainer.appendChild(div);
+});
+
+function submitQuiz() {
+    let score = 0;
+    let name = document.getElementById("playerName").value || "Kanishkk";
+
+    quizData.forEach((q, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        if (selected && selected.value === q.answer) {
+            score++;
+        }
+    });
+
+    document.getElementById("result").innerHTML =
+        `${name}, you scored ${score}/10 🎉`;
+
+    saveScore(name, score);
+}
+
+function saveScore(name, score) {
+    let scores = JSON.parse(localStorage.getItem("leaderboard")) || [];
+    scores.push({name, score});
+    scores.sort((a, b) => b.score - a.score);
+    localStorage.setItem("leaderboard", JSON.stringify(scores));
+    displayScores();
+}
+
+function displayScores() {
+    let scores = JSON.parse(localStorage.getItem("leaderboard")) || [];
+    const list = document.getElementById("scoresList");
+    list.innerHTML = "";
+    scores.slice(0, 5).forEach(player => {
+        list.innerHTML += `<li>${player.name} - ${player.score}</li>`;
+    });
+}
+
+displayScores();
+</script>
+
+</body>
+</html>
